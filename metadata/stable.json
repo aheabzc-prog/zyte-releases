@@ -3,7 +3,7 @@
   "product": "zyte",
   "channel": "stable",
   "prerelease": false,
-  "published": false,
+  "published": true,
   "placeholder": true,
   "status": "awaiting-first-release",
   "message": "Placeholder metadata for the stable channel: no public ZYTE stable release has been published yet. Replace aheabzc-prog with the GitHub owner of zyte-releases before publishing. Do not download or trust any release information until a verified release populates this file.",
