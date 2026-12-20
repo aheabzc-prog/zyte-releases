@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "product": "zyte",
+  "channel": "stable",
+  "prerelease": false,
+  "published": false,
+  "placeholder": true,
+  "status": "awaiting-first-release",
+  "message": "Placeholder metadata for the stable channel: no public ZYTE stable release has been published yet. Replace aheabzc-prog with the GitHub owner of zyte-releases before publishing. Do not download or trust any release information until a verified release populates this file.",
+  "repository": {
+    "owner": "aheabzc-prog",
+    "name": "zyte-releases",
+    "url": "https://github.com/aheabzc-prog/zyte-releases",
+    "releases_url": "https://github.com/aheabzc-prog/zyte-releases/releases",
+    "latest_release_api_url": "https://api.github.com/repos/aheabzc-prog/zyte-releases/releases/latest",
+    "releases_api_url": "https://api.github.com/repos/aheabzc-prog/zyte-releases/releases",
+    "raw_metadata_base_url": "https://raw.githubusercontent.com/aheabzc-prog/zyte-releases/main/metadata"
+  },
+  "signing": {
+    "algorithm": "ed25519",
+    "signature_encoding": "base64",
+    "signature_scope": "detached signature over the exact bytes of zyte-update-manifest.json",
+    "manifest_asset": "zyte-update-manifest.json",
+    "signature_asset": "zyte-update-manifest.json.sig",
+    "public_key_hex": "2ce348308f5bc857760ce1557000f5c85adedd112fd65ff97abd7b138b830a1d"
+  },
+  "release": null
+}
