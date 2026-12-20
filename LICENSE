@@ -1,0 +1,58 @@
+PROPRIETARY SOFTWARE LICENSE NOTICE
+
+Copyright (c) [YEAR] [COPYRIGHT OWNER]. All rights reserved.
+
+This repository and the ZYTE software, binaries, installers, documentation,
+metadata, and related materials (collectively, "ZYTE") are proprietary and
+confidential property of the copyright owner.
+
+ZYTE IS NOT OPEN SOURCE SOFTWARE. No source code is provided in this
+repository. No license, right, title, or interest in ZYTE is granted or
+implied except as expressly authorized in writing by the copyright owner or as
+required by applicable law.
+
+Without the prior written permission of the copyright owner, you may not:
+
+1. Copy, reproduce, publish, distribute, sublicense, sell, resell, rent, lease,
+   lend, or otherwise commercially redistribute ZYTE or any part of it.
+2. Modify, translate, adapt, create derivative works from, or merge ZYTE with
+   other software.
+3. Reverse engineer, decompile, disassemble, or otherwise attempt to derive
+   the source code, algorithms, or internal structure of ZYTE, except to the
+   extent such restriction is prohibited by applicable law.
+4. Remove, alter, or obscure any copyright, trademark, license, or proprietary
+   notice contained in ZYTE.
+5. Use ZYTE or its documentation to develop, train, or improve a competing
+   product or to circumvent its licensing, security, or update verification
+   mechanisms.
+6. Distribute modified binaries, patched builds, repackaged installers, or
+   unofficial update packages, or present them as official ZYTE releases.
+
+Authorized end use: subject to any separate written terms provided with an
+official release, you may download and run unmodified official ZYTE binaries
+distributed through the official ZYTE public distribution channel for your own
+lawful use. All other rights are reserved by the copyright owner.
+
+The documentation and metadata in this repository are provided for
+information about official ZYTE releases only and may not be republished or
+used to create misleading, unofficial, or fraudulent distribution channels.
+
+Third-party components: official ZYTE packages may include or download
+separate third-party software, including the official OpenCode CLI. Third-party
+software is not owned by the copyright owner and remains governed by its own
+license terms. This notice does not grant any rights to third-party
+components or trademarks.
+
+THIRD-PARTY NAMES AND MARKS: No trademark or branding license is granted.
+References to other projects are for identification only.
+
+THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. TO THE MAXIMUM EXTENT
+PERMITTED BY APPLICABLE LAW, THE COPYRIGHT OWNER SHALL NOT BE LIABLE FOR ANY
+CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM OR RELATED TO ZYTE OR ITS USE.
+
+Placeholder note: [YEAR] and [COPYRIGHT OWNER] must be replaced with the
+verified copyright year and legal owner before this repository is made public.
+Until then, this notice is a clearly marked template and does not invent a
+copyright owner.
