@@ -1,0 +1,25 @@
+# Local secrets and signing material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.seed
+*_rsa
+*_ed25519
+
+# Build outputs and release binaries (distributed through GitHub Releases)
+dist/
+*.exe
+*.zip
+
+# Local tooling and logs
+*.log
+.idea/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
