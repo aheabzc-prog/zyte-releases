@@ -1,0 +1,558 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "manifest.schema.json",
+  "title": "ZYTE Public Release Channel Metadata",
+  "description": "Schema for metadata/stable.json and metadata/prerelease.json in the public zyte-releases distribution repository. Each channel file is validated independently. Placeholder metadata (published=false, placeholder=true, status=awaiting-first-release, release=null) is valid schema-wise but must never be treated as a downloadable release. Published release metadata must describe real release assets, real SHA-256 digests, and real signatures only. Additional properties are permitted on the root, release and artifact objects so future platforms and update mechanisms can be added additively; breaking changes require bumping schema_version.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "product",
+    "channel",
+    "prerelease",
+    "published",
+    "placeholder",
+    "status",
+    "repository",
+    "signing",
+    "release"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Metadata schema version. Increment for breaking changes only."
+    },
+    "product": {
+      "const": "zyte",
+      "description": "Product identifier for the ZYTE application."
+    },
+    "channel": {
+      "enum": [
+        "stable",
+        "prerelease"
+      ],
+      "description": "Release channel represented by this file. Stable and prerelease metadata are independent files."
+    },
+    "prerelease": {
+      "type": "boolean",
+      "description": "Must be false for the stable channel and true for the prerelease channel."
+    },
+    "published": {
+      "type": "boolean",
+      "description": "True only when this channel currently points at a complete, verified public release."
+    },
+    "placeholder": {
+      "type": "boolean",
+      "description": "True only for clearly marked placeholder metadata with no published release. Must be false for published or withdrawn metadata."
+    },
+    "status": {
+      "enum": [
+        "awaiting-first-release",
+        "published",
+        "withdrawn"
+      ],
+      "description": "Lifecycle state of this channel metadata."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Human-readable status note. Required for placeholder metadata."
+    },
+    "repository": {
+      "type": "object",
+      "description": "Public distribution repository coordinates. aheabzc-prog is an explicit placeholder and must be replaced by the actual GitHub owner before publishing.",
+      "required": [
+        "owner",
+        "name",
+        "url",
+        "releases_url",
+        "latest_release_api_url",
+        "releases_api_url",
+        "raw_metadata_base_url"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$",
+          "description": "GitHub user or organization that owns zyte-releases. Replace aheabzc-prog before publishing."
+        },
+        "name": {
+          "const": "zyte-releases"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases$"
+        },
+        "releases_url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases/releases$"
+        },
+        "latest_release_api_url": {
+          "type": "string",
+          "pattern": "^https://api\\.github\\.com/repos/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases/releases/latest$"
+        },
+        "releases_api_url": {
+          "type": "string",
+          "pattern": "^https://api\\.github\\.com/repos/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases/releases$"
+        },
+        "raw_metadata_base_url": {
+          "type": "string",
+          "pattern": "^https://raw\\.githubusercontent\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases/main/metadata$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "signing": {
+      "$ref": "#/definitions/signature_info",
+      "description": "Public verification information for the signed ZYTE update manifest. No private signing material is ever published."
+    },
+    "release": {
+      "description": "Null for placeholder or withdrawn metadata. A complete verified release object when published is true.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/definitions/release"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "signature_info": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "signature_encoding",
+        "signature_scope",
+        "manifest_asset",
+        "signature_asset",
+        "public_key_hex"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "ed25519"
+        },
+        "signature_encoding": {
+          "const": "base64"
+        },
+        "signature_scope": {
+          "const": "detached signature over the exact bytes of zyte-update-manifest.json"
+        },
+        "manifest_asset": {
+          "const": "zyte-update-manifest.json"
+        },
+        "signature_asset": {
+          "const": "zyte-update-manifest.json.sig"
+        },
+        "public_key_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "32-byte Ed25519 public key encoded as lowercase hexadecimal. The current ZYTE public key must be used only for real signed releases."
+        }
+      },
+      "additionalProperties": true
+    },
+    "release": {
+      "type": "object",
+      "required": [
+        "version",
+        "tag",
+        "channel",
+        "release_date",
+        "title",
+        "notes",
+        "minimum_supported_version",
+        "supported_operating_systems",
+        "supported_architectures",
+        "release_page_url",
+        "signature",
+        "artifacts"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$",
+          "description": "Semantic application version, without a leading v. Stable versions have no prerelease suffix."
+        },
+        "tag": {
+          "type": "string",
+          "pattern": "^v(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$",
+          "description": "GitHub Release tag. Must equal v plus version."
+        },
+        "channel": {
+          "enum": [
+            "stable",
+            "prerelease"
+          ],
+          "description": "Must match the top-level channel."
+        },
+        "release_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "description": "Release publication timestamp in RFC 3339 format."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Public release notes in Markdown."
+        },
+        "minimum_supported_version": {
+          "description": "Oldest installed version that can update directly to this release, or null when not applicable.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$"
+            }
+          ]
+        },
+        "supported_operating_systems": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "description": "Operating system identifiers covered by this release. Current ZYTE releases support windows only."
+        },
+        "supported_architectures": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "description": "Architecture identifiers covered by this release. Current ZYTE releases support x86_64 only."
+        },
+        "release_page_url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases/releases/tag/v[^/]+$"
+        },
+        "signature": {
+          "$ref": "#/definitions/signature_info"
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/artifact"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "stable"
+              }
+            },
+            "required": [
+              "channel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "version": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$"
+              },
+              "tag": {
+                "type": "string",
+                "pattern": "^v(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "prerelease"
+              }
+            },
+            "required": [
+              "channel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "version": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*$"
+              },
+              "tag": {
+                "type": "string",
+                "pattern": "^v(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*$"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "name",
+        "kind",
+        "url",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "kind": {
+          "enum": [
+            "update-archive",
+            "portable-bundle",
+            "installer",
+            "update-manifest",
+            "update-signature",
+            "checksums"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/zyte-releases/releases/download/v[^/]+/[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Exact artifact size in bytes."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the exact downloadable artifact."
+        },
+        "platform": {
+          "description": "Platform details for platform-specific artifacts, or null for generic metadata/checksum files.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "os",
+                "arch"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                },
+                "os": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                },
+                "arch": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "Per-file SHA-256 map for archive contents, when the artifact contains named files."
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "update-archive"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "files": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "additionalProperties": true
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "published": {
+          "const": false
+        },
+        "placeholder": {
+          "const": true
+        },
+        "status": {
+          "const": "awaiting-first-release"
+        },
+        "release": {
+          "type": "null"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "message"
+      ]
+    },
+    {
+      "properties": {
+        "published": {
+          "const": true
+        },
+        "placeholder": {
+          "const": false
+        },
+        "status": {
+          "const": "published"
+        },
+        "release": {
+          "$ref": "#/definitions/release"
+        }
+      }
+    },
+    {
+      "properties": {
+        "published": {
+          "const": false
+        },
+        "placeholder": {
+          "const": false
+        },
+        "status": {
+          "const": "withdrawn"
+        },
+        "release": {
+          "type": "null"
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "channel": {
+            "const": "stable"
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "prerelease": {
+            "const": false
+          },
+          "release": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/release"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "channel": {
+                        "const": "stable"
+                      }
+                    },
+                    "required": [
+                      "channel"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "channel": {
+            "const": "prerelease"
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      },
+      "then": {
+        "properties": {
+          "prerelease": {
+            "const": true
+          },
+          "release": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/release"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "channel": {
+                        "const": "prerelease"
+                      }
+                    },
+                    "required": [
+                      "channel"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}
